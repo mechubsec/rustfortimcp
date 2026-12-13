@@ -36,6 +36,23 @@ like [`rustjunosmcp`](https://github.com/mechubsec/rustjunosmcp) and
 
 Design and scope: [mecmcp#423](https://github.com/mechubsec/mecmcp/issues/423).
 
+## Install with your agent
+
+> Nothing to install yet: there is no code and no release, and the guide below
+> stops when it finds none. It is here so it ships with the first release.
+
+Paste this into Claude Code, Codex, Hermes or another coding agent. It follows
+[guides/agent-install.md](guides/agent-install.md) from the latest release tag
+(or, with no release, a user-approved commit built from source), verifies what
+it can, and asks before it runs anything:
+
+```text
+Install rustfortimcp from https://github.com/mechubsec/rustfortimcp by following guides/agent-install.md in its latest release tag. Verify the release before installing, ask me where to run it, which FortiGate firewalls it can reach and what access it gets, and show me every command before you run it.
+```
+
+The agent never needs a secret in chat: you write the inventory and the
+FortiOS API-token files yourself.
+
 ## Redaction
 
 When implemented, this server **must** route all device and API output, including error text, through [`mecmcp-redact`](https://github.com/mechubsec/mecmcp/tree/main/crates/mecmcp-redact) via `redact_json_value_with_profile`, using a FortiOS `Profile` hook declared in this crate. The generic value-shape scan already catches `ENC`-prefixed ciphertext, PEM material and password hashes. The FortiOS profile adds wholesale withholding for vendor-rendered bodies and any key exemptions. No tool may return raw device config or API payloads.
