@@ -1,17 +1,18 @@
 > [!WARNING]
 > 🚧 **Under construction — not operational.** `rustfortimcp` has no working code yet; it is on hold until a FortiGate lab device is available. Nothing here is ready for use.
 
+<p align="center"><img src="docs/assets/mechub-mark.svg" width="64" alt="mechub mark"></p>
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mechub-mark.svg">
-    <img src="docs/assets/mechub-mark-light.svg" width="72" alt="mechub mark">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/core-axiom.svg">
+    <img src="docs/assets/core-axiom-light.svg" width="604" alt="Core axiom: Deterministic decides. The model explains. A human approves.">
   </picture>
 </p>
 
 <h1 align="center">rustfortimcp</h1>
 
-<p align="center"><strong>Enterprise MCP server for Fortinet FortiGate — curated tools, scoped access, audited change control</strong><br>
-<em>a mechub project — sovereign network-security automation</em></p>
+<p align="center">a mechub project — planned enterprise MCP server for Fortinet FortiGate — curated tools, scoped access, audited change control</p>
 
 > **Unofficial / community project.** This is an independent community project and does not claim affiliation with or endorsement by Fortinet, Inc. Product names and trademarks are used only to identify the systems with which the software interoperates.
 
