@@ -11,8 +11,8 @@ before you run it.
 > until a FortiGate lab device is available), so there is nothing to install.
 > This guide is the shape the install will take; it is written ahead of the
 > code so it ships with the first release. Step 2 reads the real state at run
-> time. If the repository has no `Cargo.toml`, or the README still says "Under
-> construction", **stop and tell the user**. Do not invent steps for code that
+> time. If the repository has no `Cargo.toml`,
+> **stop and tell the user**. Do not invent steps for code that
 > does not exist.
 
 ## Rules that always apply
@@ -111,8 +111,8 @@ Read, without running anything, and report:
 - Any install script or packaging the release or repo ships (`packaging/`,
   `install.sh`, systemd units): what users, directories, units and listening
   ports it creates, and whether it makes network calls.
-- The README safety section and any `THREAT_MODEL`/`SECURITY` document. The
-  README commits to routing all device and API output through `mecmcp-redact`;
+- The redaction section of `docs/reference.md` and any
+  `THREAT_MODEL`/`SECURITY` document. That section commits to routing all device and API output through `mecmcp-redact`;
   check that the shipped tool surface says the same and report any gap.
 - The token scope you intend to mint (see step 4).
 
