@@ -10,6 +10,7 @@
 <h1 align="center">rustfortimcp</h1>
 
 <p align="center">
+  <a href="CHANGELOG.md"><img alt="rustfortimcp version" src="https://img.shields.io/badge/rustfortimcp-unreleased-BA3909"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-393834.svg"></a>
 </p>
 
@@ -17,7 +18,13 @@ A planned MCP server for Fortinet FortiGate firewalls (FortiManager later), to b
 
 ## How to install
 
+### Manual
+
 There is nothing to install yet, because this repository has no code and no release.
+
+### With an AI agent
+
+There is no prompt to paste yet. The [agent install guide](guides/agent-install.md) is written ahead of the code, for the first release.
 
 ## How to use
 
