@@ -2,8 +2,8 @@
 
 [Back to the README](../README.md)
 
-Everything here describes a plan. None of it is implemented: the repository holds
-a Rust workspace scaffold and CI only.
+Everything here describes a plan except the FortiOS read client and redaction
+profile in `rustfortimcp-core`. There is no server and no tool yet.
 
 **Nothing has been tested on a real device.** No FortiGate lab firewall is
 available, so phase 1 reads are built and tested against mocked HTTP responses.
@@ -44,8 +44,8 @@ FortiOS API-token files yourself.
 
 ## Redaction
 
-When implemented, this server **must** route all device and API output, including error text, through [`mecmcp-redact`](https://github.com/mechubsec/mecmcp/tree/main/crates/mecmcp-redact) via `redact_json_value_with_profile`, using a FortiOS `Profile` hook declared in this crate. The generic value-shape scan already catches `ENC`-prefixed ciphertext, PEM material and password hashes. The FortiOS profile adds wholesale withholding for vendor-rendered bodies and any key exemptions. No tool may return raw device config or API payloads.
+This server **must** route all device and API output, including error text, through [`mecmcp-redact`](https://github.com/mechubsec/mecmcp/tree/main/crates/mecmcp-redact) via `redact_json_value_with_profile`, using a FortiOS `Profile` hook declared in this crate. The generic value-shape scan already catches `ENC`-prefixed ciphertext, PEM material and password hashes. The FortiOS profile adds wholesale withholding for vendor-rendered bodies and any key exemptions. No tool may return raw device config or API payloads.
 
-Redaction must be applied at the boundary between the vendor read API and the tool result, not in the tool logic itself.
+Redaction is applied at the boundary between the vendor read API and the tool result, not in the tool logic: the client redacts every reply before returning it, and its errors carry a status code, never a reply body. The profile was written from FortiOS field names, not from captured device output.
 
 See [`mecmcp-redact`](https://github.com/mechubsec/mecmcp/tree/main/crates/mecmcp-redact) for the complete redaction policy, denylist, and value-shape catch-alls.

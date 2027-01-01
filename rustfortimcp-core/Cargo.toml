@@ -11,3 +11,19 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+mecmcp-http.workspace = true
+mecmcp-openapi.workspace = true
+mecmcp-redact.workspace = true
+mecmcp-secret.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+rcgen.workspace = true
+rustls.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
