@@ -25,10 +25,10 @@ Design and scope: [mecmcp#423](https://github.com/mechubsec/mecmcp/issues/423).
 There is no code and no release, and [the guide](../guides/agent-install.md)
 stops when it finds no code. It is here so it ships with the first release.
 
-Paste this into Claude Code, Codex, Hermes or another coding agent. It follows
-[guides/agent-install.md](../guides/agent-install.md) from the latest release tag
-(or, with no release, a user-approved commit built from source), verifies what
-it can, and asks before it runs anything:
+**Do not use this yet.** This will be the prompt at the first release, to paste
+into Claude Code, Codex, Hermes or another coding agent. It will follow
+[guides/agent-install.md](../guides/agent-install.md) from the latest release
+tag, verify what it can, and ask before it runs anything:
 
 ```text
 Install rustfortimcp from https://github.com/mechubsec/rustfortimcp by following guides/agent-install.md in its latest release tag. Verify the release before installing, ask me where to run it, which FortiGate firewalls it can reach and what access it gets, and show me every command before you run it.
