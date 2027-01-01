@@ -7,13 +7,10 @@ https://github.com/mechubsec/rustfortimcp on a user's behalf. Follow the steps
 in order and stop for the user's answer where a step says so. Show every command
 before you run it.
 
-> **Status gate.** rustfortimcp has no working server and no release yet, and
-> nothing in it has been tested on a real FortiGate, so there is nothing to
-> install. This guide is the shape the install will take; it is written ahead of
-> the code so it ships with the first release. Step 2 reads the real state at
-> run time. If the repository has no release, **stop and tell the user**. Do not
-> build the scaffold from `main`, and do not invent steps for code that does not
-> exist.
+> **Status gate.** rustfortimcp has no release yet and has **not been tested on
+> a real FortiGate**. Step 2 reads the real state at run time. If there is no
+> release, **stop and tell the user**, unless the user asks for an untested
+> source build of a commit they name. Say plainly that it is untested.
 
 ## Rules that always apply
 
@@ -42,8 +39,9 @@ workflows, and report any difference from the plan to the user.
 | Release tag format | `vX.Y.Z` (expected, like the sibling servers) |
 | Release assets and image names | not yet determined; read the release's asset list and `.github/workflows/` |
 | Signing workflow and OIDC issuer | expected to be mecmcp's reusable workflows with issuer `https://token.actions.githubusercontent.com`, as in the sibling servers; read the release workflow to get the exact identity and trigger |
-| Endpoint, port, config and token paths, service user | not yet determined |
-| Planned scope | Phase 1: FortiOS REST v2 (`/api/v2/cmdb`, `/api/v2/monitor`) with API tokens only; reads, plus writes to firewall policy and address objects through change sets. Phase 2: FortiManager JSON-RPC |
+| Endpoint and port | `127.0.0.1:30030`, path `/mcp` (HTTP); stdio is the default |
+| Config and token paths, service user | not yet determined; [the reference](../docs/reference.md#running-the-server) uses `/etc/rustfortimcp/` |
+| Scope | Read-only: FortiOS REST v2 with API tokens. No write tools exist; writes and FortiManager are plans |
 | FortiGate credentials | A FortiOS REST API token per device, from the user's own admin profile. Never in chat |
 
 ## 1. Detect your environment
@@ -82,12 +80,10 @@ reports `DENIED` for a public image, a stale registry login is the usual cause:
 run `docker logout ghcr.io` or point `DOCKER_CONFIG` at an empty directory.
 
 **If there is no release,** the only supported path is a source build, and only
-once the repository has a working server. Check, then stop if the README says
-there is none (a scaffold with a `Cargo.toml` is not a server):
+when the user asks for it and accepts that it is untested:
 
 ```sh
 git clone https://github.com/mechubsec/rustfortimcp.git && cd rustfortimcp
-grep -q 'no working server' README.md && echo "no working server yet: stop"
 ```
 
 Ask the user which commit to build and confirm they have reviewed it; never
@@ -139,15 +135,13 @@ Ask once, with a recommended default for each:
    the token to a `0600` file themselves; you never see it. State each
    device's TLS trust back to the user; do not disable certificate
    verification.
-4. **Access.** Start with a read-only token (`--tools '*'` is read-only in the
-   sibling servers; confirm against `--help` in this one). Name write tools
-   explicitly only if the user asks. Never enable `--lab-mode` against
-   production firewalls.
+4. **Access.** Name the devices and tools the token needs (`--devices`,
+   `--tools`). Every tool is read-only.
 
 Safety defaults you must keep and state to the user:
 
-- Writes go through change sets: plan, digest, human approval, apply. Do not
-  pass `--lab-mode` or any flag that waives approval or allows direct commits.
+- The server has no write tools. The FortiOS REST API token should still use a
+  read-only admin profile.
 - Never make a configuration change as part of the install.
 
 ## 5. Confirm
@@ -184,8 +178,9 @@ remote clients use TLS or an SSH tunnel, never `--allow-no-auth`.
 
 ## 7. Verify and report
 
-- Call the server's status or device-list tool, then one read-only tool such as
-  system status against **one** FortiGate the user named.
+- Call `list_devices`, then `get_fortios_system_status` against **one**
+  FortiGate the user named. The endpoint paths are untested on real devices, so
+  report any error as it is.
 - Without a client yet, send an unauthenticated `POST` to the `/mcp` URL with
   `curl -s -o /dev/null -w '%{http_code}\n' -X POST <url> -H 'content-type:
   application/json' -d '{}'`. The sibling servers print `401` (up, rejecting

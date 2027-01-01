@@ -2,21 +2,75 @@
 
 [Back to the README](../README.md)
 
-Everything here describes a plan except the library crate `rustfortimcp-core`:
-the FortiOS read client, its redaction profile and the read functions below.
-There is no MCP server yet, so there is nothing to call them through.
+The server is read-only. Writes and FortiManager are still plans.
 
-| Read | FortiOS path |
+## Tools
+
+| Tool | Reads (`/api/v2/...`) |
 |---|---|
-| System status | `monitor/system/status` |
-| Firewall policies, all or by ID | `cmdb/firewall/policy` |
-| Addresses and address groups | `cmdb/firewall/address`, `cmdb/firewall/addrgrp` |
-| Services and service groups | `cmdb/firewall.service/custom`, `.../group` |
-| IPv4 or IPv6 routing table | `monitor/router/ipv4`, `.../ipv6` |
-| IPv4 sessions, filtered, at most 1000 | `monitor/firewall/session` |
+| `list_devices` | the device file; only names the token may read |
+| `get_fortios_system_status` | `monitor/system/status` |
+| `list_fortios_firewall_policies` | `cmdb/firewall/policy`, all or by `policy_id` |
+| `list_fortios_address_objects` | `cmdb/firewall/address` or `addrgrp` (`kind`) |
+| `list_fortios_service_objects` | `cmdb/firewall.service/custom` or `group` (`kind`) |
+| `list_fortios_routes` | `monitor/router/ipv4` or `ipv6` (`family`) |
+| `list_fortios_sessions` | `monitor/firewall/session`, IPv4, filtered, at most 1000 |
 
-An object whose name holds `/`, `\`, `?` or `#` cannot be read by name; list
-the table instead.
+Limits:
+
+- A result over 512 KiB is refused, and there is no paging yet, so a very large
+  table cannot be listed.
+- An object whose name holds `/`, `\`, `?` or `#` cannot be read by name; list
+  the table instead.
+
+## Running the server
+
+Create a REST API administrator on the FortiGate with a read-only profile, and
+put its token in a file only the server's user can read (mode `0600`). Then
+write `devices.json`, also mode `0600`:
+
+```json
+{
+  "version": 1,
+  "devices": {
+    "fw1": {
+      "endpoint": "https://fw1.example.net",
+      "api_token_file": "/etc/rustfortimcp/fw1.token",
+      "vdom": "root",
+      "ca_pem_path": "/etc/rustfortimcp/fw1-ca.pem"
+    }
+  }
+}
+```
+
+`api_token_env` can replace `api_token_file`. `vdom` and `ca_pem_path` are
+optional. Certificates are always verified: for a self-signed or private CA
+certificate, give `ca_pem_path`.
+
+Over stdio (the default) there is no listener and no bearer token; whoever
+starts the process may read every device in the file:
+
+```sh
+rustfortimcp -f /etc/rustfortimcp/devices.json
+```
+
+Over HTTP a token file is always required. Mint a token limited to the devices
+and tools it needs (the secret is printed once), then start the server:
+
+```sh
+rustfortimcp token add --tokens-file /etc/rustfortimcp/tokens.json --name reader \
+  --devices fw1 --tools list_devices,get_fortios_system_status
+rustfortimcp -t streamable-http -f /etc/rustfortimcp/devices.json \
+  --tokens-file /etc/rustfortimcp/tokens.json
+```
+
+It listens on `127.0.0.1:30030` at `/mcp`. Another address needs
+`--allowed-host`, `--allowed-origin` and `--tls-cert` with `--tls-key` (or
+`--allow-insecure-bind`, which sends tokens in clear text). `--allow-no-auth` is
+refused. SIGHUP reloads the device file, tokens and TLS certificate.
+
+Every tool call writes an audit record; `--audit-log-file` also appends them to
+a file.
 
 **Nothing has been tested on a real device.** No FortiGate lab firewall is
 available, so phase 1 reads are built and tested against mocked HTTP responses.
@@ -40,8 +94,8 @@ Design and scope: [mecmcp#423](https://github.com/mechubsec/mecmcp/issues/423).
 
 ## Agent-guided install
 
-There is no working server and no release, and [the guide](../guides/agent-install.md)
-stops when it finds no release. It is here so it ships with the first release.
+There is no release, and [the guide](../guides/agent-install.md)
+stops when it finds none. It is here so it ships with the first release.
 
 **Do not use this yet.** This will be the prompt at the first release, to paste
 into Claude Code, Codex, Hermes or another coding agent. It will follow

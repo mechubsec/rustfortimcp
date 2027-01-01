@@ -3,7 +3,10 @@ all-features = true
 
 [advisories]
 yanked = "deny"
-ignore = []
+ignore = [
+    # chrono is unmaintained (no fix exists). It is required non-optionally by rmcp and mecmcp; revisit when rmcp drops it.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; required by rmcp and mecmcp, no fix upstream" },
+]
 
 [licenses]
 confidence-threshold = 0.8
