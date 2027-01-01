@@ -15,6 +15,7 @@ The server is read-only. Writes and FortiManager are still plans.
 | `list_fortios_service_objects` | `cmdb/firewall.service/custom` or `group` (`kind`) |
 | `list_fortios_routes` | `monitor/router/ipv4` or `ipv6` (`family`) |
 | `list_fortios_sessions` | `monitor/firewall/session`, IPv4, filtered, at most 1000 |
+| `get_fortios_feed_status` | `cmdb/system/external-resource`, then `monitor/system/external-resource/entry-list` per [mecfeedmcp feed](#mecfeedmcp-feed-status) |
 
 Limits:
 
@@ -22,6 +23,50 @@ Limits:
   table cannot be listed.
 - An object whose name holds `/`, `\`, `?` or `#` cannot be read by name; list
   the table instead.
+
+## mecfeedmcp feed status
+
+`get_fortios_feed_status` reports whether a FortiGate subscribes to a
+[`mecfeedmcp`](https://github.com/mechubsec/mecfeedmcp) feed: an external threat
+feed whose URL path is `/feeds/fortigate-threat-feed/address`, `prefix` or
+`domain`. **It is untested on a real FortiGate**, only against a mock.
+
+For each such feed it returns the name, kind, URL (without user name, password,
+query or fragment), type, whether it is enabled, refresh rate, and from the
+status read: file status, last content update, last connection attempt (both as
+FortiOS sends them), entry count, invalid entry count and overflow. A value the
+device does not send is `null`. If the status read is refused, the feed carries
+`status_error`.
+
+Not available: the feed's ETag, its version and the text of a fetch error. No
+FortiOS field for them is known, so look at `resource_file_status` and the times.
+The status reply's shape comes from third-party clients, not Fortinet
+documentation. Only feeds the device's `vdom` can read are listed.
+
+### Subscribing a FortiGate (once, by hand)
+
+This server has no change-set flow yet and no write tool, so an administrator
+applies this on the FortiGate. It has not been run on a device.
+
+First import the CA that signed the feed server's certificate, and give the
+FortiGate a client name and password from `mecfeed-serve`'s client list. Its
+address must be in `mecfeed-serve`'s `--allow-cidr`. Then, for each kind wanted
+(`type address` for `address` and `prefix`, `type domain` for `domain`):
+
+```
+config system external-resource
+    edit "mecfeed-address"
+        set type address
+        set resource "https://feeds.example.net:<port>/feeds/fortigate-threat-feed/address"
+        set username "<client name>"
+        set password <client password>
+        set server-identity-check full
+        set refresh-rate 5
+    next
+end
+```
+
+The feed blocks nothing until a policy or profile uses it.
 
 ## Running the server
 

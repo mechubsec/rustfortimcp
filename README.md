@@ -14,7 +14,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-393834.svg"></a>
 </p>
 
-An MCP server for Fortinet FortiGate firewalls (FortiManager later), built on [mecmcp](https://github.com/mechubsec/mecmcp). It is read-only: system status, firewall policies, address and service objects, routes and sessions. **It has not been tested on a real FortiGate**, only against mocked responses, and there is no release. Its status is in the [server list](https://github.com/mechubsec/mecmcp/blob/main/docs/reference.md#servers-built-on-mecmcp).
+An MCP server for Fortinet FortiGate firewalls (FortiManager later), built on [mecmcp](https://github.com/mechubsec/mecmcp). It is read-only: system status, firewall policies, address and service objects, routes, sessions and mecfeedmcp feed status. **It has not been tested on a real FortiGate**, only against mocked responses, and there is no release. Its status is in the [server list](https://github.com/mechubsec/mecmcp/blob/main/docs/reference.md#servers-built-on-mecmcp).
 
 ## How to install
 

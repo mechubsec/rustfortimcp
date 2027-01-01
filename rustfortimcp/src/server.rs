@@ -18,7 +18,7 @@ use rmcp::{
 };
 use rustfortimcp_core::client::{FortiClient, FortiError};
 use rustfortimcp_core::inventory::DeviceRegistry;
-use rustfortimcp_core::tools;
+use rustfortimcp_core::{feed, tools};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
@@ -34,6 +34,7 @@ pub const TOOL_NAMES: &[&str] = &[
     "list_fortios_service_objects",
     "list_fortios_routes",
     "list_fortios_sessions",
+    "get_fortios_feed_status",
 ];
 
 /// Tools that change a device. There are none.
@@ -304,6 +305,23 @@ impl FortiServer {
             "list_fortios_sessions",
             tools::sessions(&client, filter).await,
         )
+    }
+
+    #[tool(
+        description = "Whether a FortiGate subscribes to mecfeedmcp external threat feeds, with \
+                       URL, last update, entry count and file status. ETag, version and fetch \
+                       error text are not available from FortiOS. Read-only; untested on a real \
+                       device."
+    )]
+    async fn get_fortios_feed_status(
+        &self,
+        Parameters(args): Parameters<DeviceArgs>,
+    ) -> CallToolResult {
+        let client = match self.client(&args.device) {
+            Ok(client) => client,
+            Err(refusal) => return *refusal,
+        };
+        respond("get_fortios_feed_status", feed::feed_status(&client).await)
     }
 }
 

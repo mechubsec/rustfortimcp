@@ -18,6 +18,11 @@ pub struct Mock {
 
 /// Serve the same status line and body to every request, recording its head.
 pub async fn mock(status: &'static str, body: &'static str) -> Mock {
+    mock_routes(vec![("", status, body)]).await
+}
+
+/// Answer with the first route whose text appears in the request line.
+pub async fn mock_routes(routes: Vec<(&'static str, &'static str, &'static str)>) -> Mock {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let key_pair = rcgen::KeyPair::generate().unwrap();
     let cert = rcgen::CertificateParams::new(vec!["localhost".to_owned()])
@@ -50,9 +55,15 @@ pub async fn mock(status: &'static str, body: &'static str) -> Mock {
             while !head.ends_with(b"\r\n\r\n") && tls.read_exact(&mut byte).await.is_ok() {
                 head.push(byte[0]);
             }
-            log.lock()
-                .unwrap()
-                .push(String::from_utf8_lossy(&head).into_owned());
+            let head = String::from_utf8_lossy(&head).into_owned();
+            let line = head.lines().next().unwrap_or_default();
+            let (status, body) = routes
+                .iter()
+                .find(|(path, ..)| line.contains(path))
+                .map_or(("404 Not Found", "{}"), |(_, status, body)| {
+                    (*status, *body)
+                });
+            log.lock().unwrap().push(head);
             let reply = format!(
                 "HTTP/1.1 {status}\r\nLocation: /elsewhere\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
                 body.len()
