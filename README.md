@@ -14,21 +14,29 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-393834.svg"></a>
 </p>
 
-A planned MCP server for Fortinet FortiGate firewalls (FortiManager later), to be built on [mecmcp](https://github.com/mechubsec/mecmcp). So far there is only a read-only FortiOS client and its read functions, as a library: there is no working server. **Nothing here has been tested on a real FortiGate**; the read-only first phase is being built against mocked responses. Its status is in the [server list](https://github.com/mechubsec/mecmcp/blob/main/docs/reference.md#servers-built-on-mecmcp).
+An MCP server for Fortinet FortiGate firewalls (FortiManager later), built on [mecmcp](https://github.com/mechubsec/mecmcp). It is read-only: system status, firewall policies, address and service objects, routes and sessions. **It has not been tested on a real FortiGate**, only against mocked responses, and there is no release. Its status is in the [server list](https://github.com/mechubsec/mecmcp/blob/main/docs/reference.md#servers-built-on-mecmcp).
 
 ## How to install
 
 ### Manual
 
-There is nothing to install yet, because there is no working server and no release.
+There is no release, so build from source with Rust 1.89 or newer and a C compiler:
+
+```sh
+git clone https://github.com/mechubsec/rustfortimcp.git
+cd rustfortimcp
+cargo build --release --locked
+```
+
+The binary is `target/release/rustfortimcp`.
 
 ### With an AI agent
 
-There is no prompt to paste yet. The [agent install guide](guides/agent-install.md) is written ahead of the code, for the first release.
+There is no prompt to paste until the first release. The [agent install guide](guides/agent-install.md) is written for that release.
 
 ## How to use
 
-There is nothing to use yet; the planned scope, redaction design and install guide are in the [reference](docs/reference.md).
+Write a device file and a token, then point your MCP client at the server. The [reference](docs/reference.md#running-the-server) has the steps, the tools and the redaction design. Expect to find mistakes in endpoint paths or redaction until someone has run it against a real device.
 
 ## Security
 
