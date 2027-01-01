@@ -30,6 +30,10 @@ There is no prompt to paste yet. The [agent install guide](guides/agent-install.
 
 There is nothing to use yet; the planned scope, redaction design and install guide are in the [reference](docs/reference.md).
 
+## Security
+
+Report vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/mechubsec/rustfortimcp/security/advisories/new), not in a public issue; see the [security policy](https://github.com/mechubsec/.github/blob/main/SECURITY.md).
+
 ## Version history
 
 Versions and the features added in each one are in [CHANGELOG.md](CHANGELOG.md).
