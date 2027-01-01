@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.0.1 - 2027-01-01
 
-No releases yet. Nothing has been tested on a real FortiGate.
+First release. **Experimental and source only** (no binaries, images or signatures). It has never run against a real FortiGate.
 
 - Rust workspace scaffold (`rustfortimcp`, `rustfortimcp-core`) with build, test, lint and supply-chain CI.
 - FortiOS read-only REST client (API token, TLS always verified, no redirects) and redaction profile, tested against a mock. Request shapes follow [fortinet-mcp-server](https://github.com/paoloamato2/fortinet-mcp-server); see [third-party notices](THIRD_PARTY_NOTICES.md).

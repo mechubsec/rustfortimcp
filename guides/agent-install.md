@@ -7,10 +7,9 @@ https://github.com/mechubsec/rustfortimcp on a user's behalf. Follow the steps
 in order and stop for the user's answer where a step says so. Show every command
 before you run it.
 
-> **Status gate.** rustfortimcp has no release yet and has **not been tested on
-> a real FortiGate**. Step 2 reads the real state at run time. If there is no
-> release, **stop and tell the user**, unless the user asks for an untested
-> source build of a commit they name. Say plainly that it is untested.
+> **Status gate.** v0.0.1 is an **experimental, source-only release that has
+> never run against a real FortiGate**. Tell the user this and get their
+> agreement before you go on. Step 2 reads the real state at run time.
 
 ## Rules that always apply
 
@@ -29,77 +28,58 @@ before you run it.
 
 ## Project facts
 
-Nothing below can be read from a release yet. When a release exists, replace
-each "not yet determined" from the release's own README, `packaging/` and
-workflows, and report any difference from the plan to the user.
+Check these against the release's own README and files, and report any
+difference to the user.
 
 | | |
 |---|---|
 | Repository | `mechubsec/rustfortimcp` |
-| Release tag format | `vX.Y.Z` (expected, like the sibling servers) |
-| Release assets and image names | not yet determined; read the release's asset list and `.github/workflows/` |
-| Signing workflow and OIDC issuer | expected to be mecmcp's reusable workflows with issuer `https://token.actions.githubusercontent.com`, as in the sibling servers; read the release workflow to get the exact identity and trigger |
+| Release tag format | `vX.Y.Z` |
+| Release assets and image names | none in v0.0.1: source only |
+| Signing | none in v0.0.1 |
 | Endpoint and port | `127.0.0.1:30030`, path `/mcp` (HTTP); stdio is the default |
-| Config and token paths, service user | not yet determined; [the reference](../docs/reference.md#running-the-server) uses `/etc/rustfortimcp/` |
+| Config and token paths, service user | no packaged service; [the reference](../docs/reference.md#running-the-server) uses `/etc/rustfortimcp/` |
 | Scope | Read-only: FortiOS REST v2 with API tokens. No write tools exist; writes and FortiManager are plans |
 | FortiGate credentials | A FortiOS REST API token per device, from the user's own admin profile. Never in chat |
 
 ## 1. Detect your environment
 
 Tell the user which agent you are (Claude Code, Codex, Hermes or other), the
-host OS, and where the agent's MCP config lives. Check which of `gh`, `cosign`,
-`git`, `curl`, `sha256sum`, `cargo` and `docker` are present. If you cannot run
+host OS, and where the agent's MCP config lives. Check which of `gh`,
+`git`, `curl`, `sha256sum` and `cargo` are present. If you cannot run
 shell commands, say so and print the commands for the user to run instead.
 
-## 2. Pin the latest release, or build from source
+## 2. Pin the latest release
 
 Resolve the newest release tag at run time. Do not use a version from memory or
 from this file:
 
 ```sh
-tag=$(gh release view --repo mechubsec/rustfortimcp --json tagName --jq .tagName 2>/dev/null)
+# `release list` also shows a release marked as a pre-release.
+tag=$(gh release list --repo mechubsec/rustfortimcp --limit 1 --json tagName --jq '.[0].tagName' 2>/dev/null)
 # without gh:
 # git ls-remote --tags --refs https://github.com/mechubsec/rustfortimcp.git 'v*' \
 #   | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1
 echo "${tag:-no release}"
 ```
 
-**If there is a release,** download only that tag's assets into a new, empty
-directory and verify the checksum and the cosign signature with the identity
-the release's own workflow produces (the sibling servers use
-`cosign verify-blob --certificate-identity-regexp
-'^https://github\.com/mechubsec/mecmcp/\.github/workflows/reusable-sign-release-tarball\.yml@'
---certificate-oidc-issuer https://token.actions.githubusercontent.com
---certificate-github-workflow-repository mechubsec/rustfortimcp
---certificate-github-workflow-trigger release
---certificate-github-workflow-ref "refs/tags/$tag" --bundle <asset>.cosign.bundle <asset>`).
-Confirm against `.github/workflows/` at that tag before using it. Both the
-checksum and the signature must pass. For Docker, resolve the image digest for
-that version, `cosign verify` it, and run it by digest. If `cosign` or `docker`
-reports `DENIED` for a public image, a stale registry login is the usual cause:
-run `docker logout ghcr.io` or point `DOCKER_CONFIG` at an empty directory.
+**If there is no release, stop and tell the user.**
 
-**If there is no release,** the only supported path is a source build, and only
-when the user asks for it and accepts that it is untested:
+**If the release has no assets** (v0.0.1), build its tag from source:
 
 ```sh
-git clone https://github.com/mechubsec/rustfortimcp.git && cd rustfortimcp
-```
-
-Ask the user which commit to build and confirm they have reviewed it; never
-build `main` as it moves. Check out that exact commit and build locked, with
-the toolchain the repo pins:
-
-```sh
-git checkout --detach <commit-the-user-approved>
+git clone --branch "$tag" --depth 1 https://github.com/mechubsec/rustfortimcp.git && cd rustfortimcp
 git log -1 --show-signature          # report whether the commit is signed and by whom
-cargo build --release --locked       # uses rust-toolchain.toml if present
+cargo build --release --locked       # uses rust-toolchain.toml
 sha256sum target/release/rustfortimcp
 ```
 
-Report the commit, whether it is signed, and the binary's sha256 to the user.
-A source build carries no release signature, so say that plainly: the user is
-trusting the commit they approved, not a signed release.
+Report the tag, commit, whether it is signed, and the binary's sha256. A source
+build carries no release signature, so say that plainly: the user is trusting
+the tag, not a signed artifact.
+
+**If a later release has assets,** stop: this guide does not yet say how to
+verify them. Use the guide at that release's own tag.
 
 ## 3. Security review, reported before anything is installed
 
@@ -124,11 +104,11 @@ Ask once, with a recommended default for each:
    - *Local stdio* for one user: no token, no listening port. Stdio carries no
      caller context, so token scopes do not apply to it; the launcher can use
      every device in the inventory.
-   - *HTTP service* (as the first release packages it: LXC, Docker, or both).
+   - *HTTP service*, run by the user (v0.0.1 has no packaging).
 
    Recommend HTTP with a read-only token when the user wants the server limited
    to read-only tools, because only HTTP can enforce that.
-2. **Where to run it**, and the install paths or container host.
+2. **Where to run it**, and the install paths.
 3. **Which FortiGate firewalls to add**: name and management address, and
    where each REST API token comes from. The user creates a dedicated
    read-only FortiOS admin profile and REST API admin on the device and writes
@@ -153,9 +133,8 @@ API-token file and `tokens.json` must be `600`.
 
 ## 6. Install and register
 
-Run the user-approved path from the release's own documentation: its installer
-or container run, or, for a source build, copy the binary to a user-owned path
-with mode 0755 and run it over stdio. Check the flags with `--help` before
+Copy the binary to a user-owned path
+with mode 0755. Check the flags with `--help` before
 registering. Mint the token with the server's own `token add`, redirecting
 stdout to a `0600` file (`umask 077`) so the secret never enters your context;
 do not read that file, and tell the user its path. The user copies the secret
@@ -188,10 +167,10 @@ remote clients use TLS or an SSH tunnel, never `--allow-no-auth`.
   the allowed-host list is wrong.
 - Re-check that the inventory, every API-token file and `tokens.json` are mode
   `600`.
-- Report what was installed and where, the version and digest or checksum (or
-  the commit and binary sha256 for a source build, and that it is unsigned),
+- Report what was installed and where, the tag, commit and binary sha256, and that it
+  is unsigned,
   the token's name and scope, the safety mode, and how to uninstall: stop and
-  remove the service or container and its state, delete the client config
+  remove the server and its state, delete the client config
   entry and the binary. Tell the user the FortiOS REST API admin they created
   is theirs to revoke.
 
