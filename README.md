@@ -14,7 +14,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-393834.svg"></a>
 </p>
 
-A planned MCP server for Fortinet FortiGate firewalls (FortiManager later), to be built on [mecmcp](https://github.com/mechubsec/mecmcp). So far there is only a read-only FortiOS client library: there is no working server. **Nothing here has been tested on a real FortiGate**; the read-only first phase is being built against mocked responses. Its status is in the [server list](https://github.com/mechubsec/mecmcp/blob/main/docs/reference.md#servers-built-on-mecmcp).
+A planned MCP server for Fortinet FortiGate firewalls (FortiManager later), to be built on [mecmcp](https://github.com/mechubsec/mecmcp). So far there is only a read-only FortiOS client and its read functions, as a library: there is no working server. **Nothing here has been tested on a real FortiGate**; the read-only first phase is being built against mocked responses. Its status is in the [server list](https://github.com/mechubsec/mecmcp/blob/main/docs/reference.md#servers-built-on-mecmcp).
 
 ## How to install
 
