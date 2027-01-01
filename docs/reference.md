@@ -2,8 +2,21 @@
 
 [Back to the README](../README.md)
 
-Everything here describes a plan except the FortiOS read client and redaction
-profile in `rustfortimcp-core`. There is no server and no tool yet.
+Everything here describes a plan except the library crate `rustfortimcp-core`:
+the FortiOS read client, its redaction profile and the read functions below.
+There is no MCP server yet, so there is nothing to call them through.
+
+| Read | FortiOS path |
+|---|---|
+| System status | `monitor/system/status` |
+| Firewall policies, all or by ID | `cmdb/firewall/policy` |
+| Addresses and address groups | `cmdb/firewall/address`, `cmdb/firewall/addrgrp` |
+| Services and service groups | `cmdb/firewall.service/custom`, `.../group` |
+| IPv4 or IPv6 routing table | `monitor/router/ipv4`, `.../ipv6` |
+| IPv4 sessions, filtered, at most 1000 | `monitor/firewall/session` |
+
+An object whose name holds `/`, `\`, `?` or `#` cannot be read by name; list
+the table instead.
 
 **Nothing has been tested on a real device.** No FortiGate lab firewall is
 available, so phase 1 reads are built and tested against mocked HTTP responses.
