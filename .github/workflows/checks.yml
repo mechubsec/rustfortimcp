@@ -16,7 +16,7 @@ concurrency:
 jobs:
   # The shared mechubsec workflow: pinned gitleaks binary, 10 minute limit.
   secrets:
-    uses: mechubsec/.github/.github/workflows/gitleaks.yml@167a6459a32baef599cfd7441781085d496d55da
+    uses: mechubsec/.github/.github/workflows/gitleaks.yml@5bd65e878e3019a81f51dd9dd545933f059d6f76
 
   links:
     name: markdown links
