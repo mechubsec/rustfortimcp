@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-The server is read-only. Writes and FortiManager are still plans.
+The server is read-only. Writes and FortiManager are still plans. **v0.0.1 is an experimental, source-only release that has never run against a real FortiGate.**
 
 ## Tools
 
@@ -94,13 +94,10 @@ Design and scope: [mecmcp#423](https://github.com/mechubsec/mecmcp/issues/423).
 
 ## Agent-guided install
 
-There is no release, and [the guide](../guides/agent-install.md)
-stops when it finds none. It is here so it ships with the first release.
-
-**Do not use this yet.** This will be the prompt at the first release, to paste
-into Claude Code, Codex, Hermes or another coding agent. It will follow
-[guides/agent-install.md](../guides/agent-install.md) from the latest release
-tag, verify what it can, and ask before it runs anything:
+**v0.0.1 is an experimental, source-only release that has never run against a
+real FortiGate.** Paste this into Claude Code, Codex, Hermes or another coding
+agent. It follows [guides/agent-install.md](../guides/agent-install.md) from the
+latest release tag, builds from source, and asks before it runs anything:
 
 ```text
 Install rustfortimcp from https://github.com/mechubsec/rustfortimcp by following guides/agent-install.md in its latest release tag. Verify the release before installing, ask me where to run it, which FortiGate firewalls it can reach and what access it gets, and show me every command before you run it.

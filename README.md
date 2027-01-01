@@ -10,20 +10,20 @@
 <h1 align="center">rustfortimcp</h1>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="rustfortimcp version" src="https://img.shields.io/badge/rustfortimcp-unreleased-BA3909"></a>
+  <a href="CHANGELOG.md"><img alt="rustfortimcp version" src="https://img.shields.io/badge/rustfortimcp-v0.0.1_experimental-BA3909"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-393834.svg"></a>
 </p>
 
-An MCP server for Fortinet FortiGate firewalls (FortiManager later), built on [mecmcp](https://github.com/mechubsec/mecmcp). It is read-only: system status, firewall policies, address and service objects, routes and sessions. **It has not been tested on a real FortiGate**, only against mocked responses, and there is no release. Its status is in the [server list](https://github.com/mechubsec/mecmcp/blob/main/docs/reference.md#servers-built-on-mecmcp).
+An MCP server for Fortinet FortiGate firewalls (FortiManager later), built on [mecmcp](https://github.com/mechubsec/mecmcp). It is read-only: system status, firewall policies, address and service objects, routes and sessions. **v0.0.1 is an experimental, source-only release that has never run against a real FortiGate**, only against mocked responses. Its status is in the [server list](https://github.com/mechubsec/mecmcp/blob/main/docs/reference.md#servers-built-on-mecmcp).
 
 ## How to install
 
 ### Manual
 
-There is no release, so build from source with Rust 1.89 or newer and a C compiler:
+There are no binaries or images, so build the release tag from source with Rust 1.89 or newer and a C compiler:
 
 ```sh
-git clone https://github.com/mechubsec/rustfortimcp.git
+git clone --branch v0.0.1 https://github.com/mechubsec/rustfortimcp.git
 cd rustfortimcp
 cargo build --release --locked
 ```
@@ -32,7 +32,7 @@ The binary is `target/release/rustfortimcp`.
 
 ### With an AI agent
 
-There is no prompt to paste until the first release. The [agent install guide](guides/agent-install.md) is written for that release.
+Paste the prompt from the [reference](docs/reference.md#agent-guided-install) into your coding agent; it follows the [agent install guide](guides/agent-install.md).
 
 ## How to use
 
