@@ -1,0 +1,62 @@
+name: checks
+
+# Secret scan and Markdown link check. Actions pinned to commit SHAs.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The shared mechubsec workflow: pinned gitleaks binary, 10 minute limit.
+  secrets:
+    uses: mechubsec/.github/.github/workflows/gitleaks.yml@167a6459a32baef599cfd7441781085d496d55da
+
+  links:
+    name: markdown links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install lychee
+        env:
+          LYCHEE_VERSION: "0.24.2"
+          LYCHEE_SHA256: "1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o lychee.tar.gz \
+            "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${LYCHEE_SHA256}  lychee.tar.gz" | sha256sum -c -
+          tar -xzf lychee.tar.gz --strip-components=1
+          sudo install -m 0755 lychee /usr/local/bin/lychee
+
+      - name: Local links and anchors
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files '*.md')
+          lychee --offline --include-fragments --no-progress "${files[@]}"
+
+      # Fails only when a site answers 404 or 410 (the page is gone). Timeouts,
+      # connection errors, 429 and 5xx are printed but pass, so an outage on
+      # someone else's site cannot block a pull request.
+      - name: External links
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files '*.md')
+          report="$RUNNER_TEMP/links.json"
+          # lychee exits 2 for failed links; anything else non-zero is a real error.
+          lychee --max-retries 3 --no-progress --format json --output "$report" "${files[@]}" || [ $? -eq 2 ]
+          jq -r '.error_map, .timeout_map | to_entries[] | .key as $file | .value[]
+            | "\($file): \(.url) \(.status.code // "") \(.status.text)"' "$report"
+          jq -e '[.error_map[][] | select(.status.code == 404 or .status.code == 410)] | length == 0' "$report" >/dev/null
