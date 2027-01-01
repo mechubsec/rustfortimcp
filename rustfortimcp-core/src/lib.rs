@@ -4,6 +4,7 @@
 //! response shapes are unverified. The MCP server is the `rustfortimcp` crate.
 
 pub mod client;
+pub mod feed;
 pub mod inventory;
 pub mod redact;
 pub mod tools;
