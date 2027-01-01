@@ -2,7 +2,12 @@
 
 [Back to the README](../README.md)
 
-Everything here describes a plan. None of it is implemented.
+Everything here describes a plan. None of it is implemented: the repository holds
+a Rust workspace scaffold and CI only.
+
+**Nothing has been tested on a real device.** No FortiGate lab firewall is
+available, so phase 1 reads are built and tested against mocked HTTP responses.
+Endpoint paths and response shapes are unverified.
 
 ## Planned scope
 
@@ -11,7 +16,7 @@ FortiManager), built on [`mecmcp`](https://github.com/mechubsec/mecmcp) like
 [`rustjunosmcp`](https://github.com/mechubsec/rustjunosmcp) and
 [`rustpanosmcp`](https://github.com/mechubsec/rustpanosmcp).
 
-- **Phase 1:** FortiOS REST v2 (`/api/v2/cmdb`, `/api/v2/monitor`) with API
+- **Phase 1** (reads first; writes wait for mecmcp approval tiers): FortiOS REST v2 (`/api/v2/cmdb`, `/api/v2/monitor`) with API
   tokens only. Reads for system status, policies, address and service objects,
   routes and sessions; writes limited to firewall policy and address objects
   through mecmcp change sets (plan, digest, human approval, apply).
@@ -22,8 +27,8 @@ Design and scope: [mecmcp#423](https://github.com/mechubsec/mecmcp/issues/423).
 
 ## Agent-guided install
 
-There is no code and no release, and [the guide](../guides/agent-install.md)
-stops when it finds no code. It is here so it ships with the first release.
+There is no working server and no release, and [the guide](../guides/agent-install.md)
+stops when it finds no release. It is here so it ships with the first release.
 
 **Do not use this yet.** This will be the prompt at the first release, to paste
 into Claude Code, Codex, Hermes or another coding agent. It will follow
